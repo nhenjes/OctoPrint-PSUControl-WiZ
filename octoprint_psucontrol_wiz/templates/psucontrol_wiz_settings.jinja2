@@ -1,0 +1,56 @@
+<!-- ko ifnot: settings.settings.plugins.psucontrol -->
+<span class="help-inline label label-important">This plugin requires <a href="https://plugins.octoprint.org/plugins/psucontrol/" target="_blank" rel="noopener">PSU Control</a> in order to function. It can be installed from the Plugin Manager.</span>
+<!-- /ko -->
+
+<form class="form-horizontal">
+    <h4>WiZ plug</h4>
+    <div class="control-group">
+        <label class="control-label">Plug IP address</label>
+        <div class="controls">
+            <input type="text" class="input" data-bind="value: settings.settings.plugins.psucontrol_wiz.address" placeholder="192.168.1.50">
+            <button class="btn" data-bind="click: testConnection, enable: !testing()">
+                <i class="fa fa-spinner fa-spin" data-bind="visible: testing"></i> Test connection
+            </button>
+            <span class="help-block">
+                Find it in the WiZ app under the plug's settings, or in your router's device list.
+                Give the plug a fixed (reserved) IP address in your router so it doesn't change.
+                The plug must be on a network OctoPrint can reach.
+            </span>
+            <!-- ko if: testResult() -->
+            <div data-bind="css: testResult().ok ? 'alert alert-success' : 'alert alert-error'">
+                <!-- ko if: testResult().ok -->
+                Connected: <strong data-bind="text: testResult().module"></strong>
+                (firmware <span data-bind="text: testResult().firmware"></span>),
+                currently <strong data-bind="text: testResult().state"></strong>.
+                <!-- ko ifnot: testResult().is_socket -->
+                <br>Note: this device doesn't look like a WiZ plug. Check the IP address.
+                <!-- /ko -->
+                <!-- /ko -->
+                <!-- ko ifnot: testResult().ok -->
+                Could not reach the plug: <span data-bind="text: testResult().error"></span>
+                <!-- /ko -->
+            </div>
+            <!-- /ko -->
+        </div>
+    </div>
+
+    <h4>Advanced</h4>
+    <div class="control-group">
+        <label class="control-label">Reply timeout</label>
+        <div class="controls">
+            <div class="input-append">
+                <input type="number" min="0.2" max="5" step="0.1" class="input-mini" data-bind="value: settings.settings.plugins.psucontrol_wiz.timeout">
+                <span class="add-on">s</span>
+            </div>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label">Attempts</label>
+        <div class="controls">
+            <input type="number" min="1" max="10" class="input-mini" data-bind="value: settings.settings.plugins.psucontrol_wiz.retries">
+            <span class="help-block">WiZ plugs use UDP, which can drop packets; each command is retried this many times.</span>
+        </div>
+    </div>
+
+    <p>Then open <strong>PSU Control</strong> settings and select <strong>WiZ</strong> as the Switching and/or Sensing method.</p>
+</form>
