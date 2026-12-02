@@ -28,7 +28,7 @@ It talks to the plug directly over your local network (UDP port 38899). No WiZ a
 
 ## How it behaves
 
-- Each command is retried (3 attempts by default) because UDP can drop packets. Timeout and attempts are limited to 0.2–5 s and 1–10.
+- Each command is sent up to 3 times (default) because UDP can drop packets, waiting 1 s (default) for each reply. Both are adjustable under **Advanced**, limited to 1–10 attempts and 0.2–5 s. An unreachable plug delays a status check by up to timeout × attempts (3 s with the defaults).
 - Switching is confirmed by reading the plug's state back; if it didn't change, the command is sent once more, then an error is logged.
 - If a status check gets no answer, the last state the plug reported is kept, so a Wi-Fi blip doesn't read as "power off". An outage is logged once, and again when the plug comes back.
 - Only replies coming from the plug's own address and port are accepted.
