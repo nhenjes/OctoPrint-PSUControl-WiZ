@@ -14,23 +14,63 @@ _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
 def _install_fake_octoprint():
-    """Just enough of octoprint.plugin for the plugin module to import."""
-    if "octoprint" in sys.modules and getattr(sys.modules["octoprint"], "_fake", False):
+    """Stand-in for octoprint.plugin, used only when OctoPrint isn't installed.
+
+    It mirrors OctoPrint's real plugin class hierarchy (octoprint/plugin/types.py
+    and core.py), so mistakes in the order of plugin base classes fail here the
+    same way they fail inside OctoPrint.
+    """
+    try:
+        import octoprint.plugin  # noqa: F401  (use the real thing when available)
         return
+    except ImportError:
+        pass
     octoprint = types.ModuleType("octoprint")
     octoprint._fake = True
     plugin = types.ModuleType("octoprint.plugin")
-    for name in ("StartupPlugin", "RestartNeedingPlugin", "TemplatePlugin", "AssetPlugin", "SimpleApiPlugin"):
-        setattr(plugin, name, type(name, (object,), {}))
+    core = types.ModuleType("octoprint.plugin.core")
 
-    class SettingsPlugin(object):
+    class Plugin(object):
+        pass
+
+    class RestartNeedingPlugin(Plugin):
+        pass
+
+    class ReloadNeedingPlugin(Plugin):
+        pass
+
+    class SortablePlugin(Plugin):
+        pass
+
+    class OctoPrintPlugin(Plugin):
+        pass
+
+    class StartupPlugin(OctoPrintPlugin, SortablePlugin):
+        pass
+
+    class AssetPlugin(OctoPrintPlugin, RestartNeedingPlugin):
+        pass
+
+    class TemplatePlugin(OctoPrintPlugin, ReloadNeedingPlugin):
+        pass
+
+    class SimpleApiPlugin(OctoPrintPlugin):
+        pass
+
+    class SettingsPlugin(OctoPrintPlugin):
         def on_settings_save(self, data):
             pass
 
-    plugin.SettingsPlugin = SettingsPlugin
+    for cls in (Plugin, RestartNeedingPlugin, ReloadNeedingPlugin, SortablePlugin):
+        setattr(core, cls.__name__, cls)
+    for cls in (OctoPrintPlugin, StartupPlugin, AssetPlugin, TemplatePlugin, SimpleApiPlugin,
+                SettingsPlugin, RestartNeedingPlugin, ReloadNeedingPlugin, SortablePlugin):
+        setattr(plugin, cls.__name__, cls)
+    plugin.core = core
     octoprint.plugin = plugin
     sys.modules["octoprint"] = octoprint
     sys.modules["octoprint.plugin"] = plugin
+    sys.modules["octoprint.plugin.core"] = core
 
 
 _install_fake_octoprint()
@@ -54,6 +94,27 @@ class ListHandler(logging.Handler):
 
     def emit(self, record):
         self.records.append(record)
+
+
+class LoadTests(unittest.TestCase):
+    """Loading the plugin the way OctoPrint does (bug in 0.1.3: it failed to load)."""
+
+    def test_plugin_loads(self):
+        plugin_module.__plugin_load__()
+        impl = plugin_module.__plugin_implementation__
+        self.assertIsInstance(impl, plugin_module.PSUControl_WiZ)
+        self.assertIn("octoprint.plugin.softwareupdate.check_config", plugin_module.__plugin_hooks__)
+
+    def test_needs_restart_after_install(self):
+        import octoprint.plugin.core as core
+        self.assertTrue(issubclass(plugin_module.PSUControl_WiZ, core.RestartNeedingPlugin))
+
+    def test_uses_real_octoprint_when_installed(self):
+        import octoprint
+        if getattr(octoprint, "_fake", False):
+            self.skipTest("OctoPrint not installed; using the stand-in hierarchy")
+        import octoprint.plugin as op
+        self.assertTrue(issubclass(plugin_module.PSUControl_WiZ, op.AssetPlugin))
 
 
 class PluginTests(unittest.TestCase):

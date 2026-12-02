@@ -10,10 +10,11 @@ import octoprint.plugin
 from . import wiz
 
 
+# AssetPlugin already makes this a restart-needing plugin; listing
+# RestartNeedingPlugin separately before it breaks Python's class ordering.
 class PSUControl_WiZ(octoprint.plugin.StartupPlugin,
-                     octoprint.plugin.RestartNeedingPlugin,
-                     octoprint.plugin.TemplatePlugin,
                      octoprint.plugin.AssetPlugin,
+                     octoprint.plugin.TemplatePlugin,
                      octoprint.plugin.SettingsPlugin,
                      octoprint.plugin.SimpleApiPlugin):
 
