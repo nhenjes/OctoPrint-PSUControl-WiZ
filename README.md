@@ -46,6 +46,12 @@ The protocol code can be run directly, which is handy for checking a plug before
 
 Open an issue on [GitHub](https://github.com/nhenjes/OctoPrint-PSUControl-WiZ/issues). Please include your plug's model and firmware (shown by **Test connection**), and OctoPrint's log with DEBUG logging enabled for `octoprint.plugins.psucontrol` and `octoprint.plugins.psucontrol_wiz`.
 
+## Contributing
+
+Bug reports, compatibility reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems, run the tests and submit changes.
+
+**Note for contributors:** OctoPrint's Plugin Manager installs fresh copies of this plugin from the `main` branch, not from the latest release. `main` is therefore protected and must always be release-ready: all changes go through pull requests that pass the automated tests.
+
 ## License
 
 AGPLv3, the same as PSU Control. WiZ is a trademark of its owner; this project is not affiliated with or endorsed by WiZ or Signify.
