@@ -17,14 +17,12 @@ jobs:
       matrix:
         # 3.9: what OctoPi images ship today. 3.13: newest Python OctoPrint supports.
         python: ["3.9", "3.13"]
+    # Official Python images keep old versions available (GitHub's runners dropped 3.9).
+    container: python:${{ matrix.python }}-slim
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
 
       - name: Tests with the OctoPrint stand-in
         run: python -m unittest discover -s tests -v
