@@ -13,6 +13,7 @@ from . import wiz
 class PSUControl_WiZ(octoprint.plugin.StartupPlugin,
                      octoprint.plugin.RestartNeedingPlugin,
                      octoprint.plugin.TemplatePlugin,
+                     octoprint.plugin.AssetPlugin,
                      octoprint.plugin.SettingsPlugin,
                      octoprint.plugin.SimpleApiPlugin):
 

@@ -20,7 +20,7 @@ def _install_fake_octoprint():
     octoprint = types.ModuleType("octoprint")
     octoprint._fake = True
     plugin = types.ModuleType("octoprint.plugin")
-    for name in ("StartupPlugin", "RestartNeedingPlugin", "TemplatePlugin", "SimpleApiPlugin"):
+    for name in ("StartupPlugin", "RestartNeedingPlugin", "TemplatePlugin", "AssetPlugin", "SimpleApiPlugin"):
         setattr(plugin, name, type(name, (object,), {}))
 
     class SettingsPlugin(object):
@@ -131,6 +131,35 @@ class PluginTests(unittest.TestCase):
         self.plugin.turn_psu_on()
         self.plugin.turn_psu_on()
         self.assertEqual(len(self.errors()), 2)
+
+    # --- settings page wiring ---
+    def test_settings_page_assets_are_loaded(self):
+        """OctoPrint only loads get_assets() from plugins that mix in AssetPlugin.
+
+        Without it the settings page JavaScript never loads: the address box stays
+        empty and the Test button does nothing (bug fixed in 0.1.3).
+        """
+        import octoprint.plugin as op
+        self.assertIsInstance(self.plugin, op.AssetPlugin)
+        js = self.plugin.get_assets()["js"]
+        for path in js:
+            self.assertTrue(os.path.isfile(os.path.join(_ROOT, "octoprint_psucontrol_wiz", "static", path)), path)
+
+    def test_settings_template_matches_viewmodel_and_settings(self):
+        """The JS view model must bind the element OctoPrint wraps the template in,
+        and the template must use settings keys the plugin actually defines."""
+        import re
+        pkg = os.path.join(_ROOT, "octoprint_psucontrol_wiz")
+        js = open(os.path.join(pkg, "static", "js", "psucontrol_wiz.js")).read()
+        self.assertIn('"#settings_plugin_psucontrol_wiz"', js)
+        self.assertIn("settingsViewModel", js)
+        tpl = open(os.path.join(pkg, "templates", "psucontrol_wiz_settings.jinja2")).read()
+        used = set(re.findall(r"settings\.settings\.plugins\.psucontrol_wiz\.(\w+)", tpl))
+        self.assertTrue(used)
+        self.assertLessEqual(used, set(self.plugin.get_settings_defaults()))
+        for name in re.findall(r"(?:click|enable|visible|if|ifnot):\s*!?\s*(\w+)", tpl):
+            if name != "settings":
+                self.assertIn("self." + name, js, name)
 
     # --- fix 4 ---
     def test_settings_are_clamped(self):
