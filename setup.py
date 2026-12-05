@@ -6,10 +6,10 @@ import setuptools
 plugin_identifier = "psucontrol_wiz"
 plugin_package = "octoprint_%s" % plugin_identifier
 plugin_name = "OctoPrint-PSUControl-WiZ"
-plugin_version = "0.1.4"
+plugin_version = "0.1.5"
 plugin_description = "Adds WiZ smart plug support to OctoPrint-PSUControl as a sub-plugin"
 plugin_author = "Nate Henjes"
-plugin_author_email = ""
+plugin_author_email = "opensource.backlit538@slmail.me"
 plugin_url = "https://github.com/nhenjes/OctoPrint-PSUControl-WiZ"
 plugin_license = "AGPLv3"
 plugin_additional_data = []
