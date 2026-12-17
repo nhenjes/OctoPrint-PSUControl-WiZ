@@ -187,11 +187,20 @@ class PluginTests(unittest.TestCase):
         self.plugin.get_psu_state()
         self.assertEqual(len(self.errors()), 2, "a new outage is logged again")
 
-    def test_failed_switch_is_always_logged(self):
+    def test_failed_switch_raises_to_psucontrol(self):
+        """PSU Control only learns a switch failed if the sub-plugin raises."""
         self.reachable = False
-        self.plugin.turn_psu_on()
-        self.plugin.turn_psu_on()
-        self.assertEqual(len(self.errors()), 2)
+        for switch in (self.plugin.turn_psu_on, self.plugin.turn_psu_off, self.plugin.turn_psu_on):
+            with self.assertRaises(wiz.WizError) as ctx:
+                switch()
+            self.assertIn("Unable to switch plug", str(ctx.exception))
+
+    def test_failed_switch_keeps_last_known_state(self):
+        self.assertTrue(self.plugin.get_psu_state())
+        self.reachable = False
+        with self.assertRaises(wiz.WizError):
+            self.plugin.turn_psu_off()
+        self.assertTrue(self.plugin.get_psu_state(), "a failed switch must not change the known state")
 
     # --- settings page wiring ---
     def test_settings_page_assets_are_loaded(self):

@@ -85,8 +85,9 @@ class PSUControl_WiZ(octoprint.plugin.StartupPlugin,
         try:
             wiz.set_state(self.config['address'], on, **self._opts())
         except wiz.WizError as e:
-            self._logger.error("Unable to switch plug {}: {}. Check settings.".format(word.lower(), e))
-            return
+            # Re-raise so PSU Control knows the switch failed: it logs the error and
+            # skips its post-switch steps (auto-connect, post-on script).
+            raise wiz.WizError("Unable to switch plug {}: {}. Check settings.".format(word.lower(), e)) from e
         self._last_state = on
         self._mark_reachable()
 

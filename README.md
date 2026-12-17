@@ -14,6 +14,15 @@ It talks to the plug directly over your local network (UDP port 38899). No WiZ a
 
 1. Install this plugin from Plugin Manager, or with **Get from URL**:
    `https://github.com/nhenjes/OctoPrint-PSUControl-WiZ/archive/main.zip`
+
+   Or from the command line, using the `pip` in OctoPrint's own environment, then restart OctoPrint. On OctoPi:
+
+   ```
+   ~/oprint/bin/pip install "https://github.com/nhenjes/OctoPrint-PSUControl-WiZ/archive/main.zip"
+   sudo service octoprint restart
+   ```
+
+   On other installs, use the `pip` from the virtual environment OctoPrint runs in. A plain `pip install` puts the plugin in the system Python, where OctoPrint never finds it.
 2. Give the plug a fixed (reserved) IP address in your router, so it doesn't change.
 3. In **Settings → PSU Control - WiZ**, enter the plug's IP address and click **Test connection**.
 4. In **Settings → PSU Control**, select **WiZ** as the Switching method and the Sensing method.
