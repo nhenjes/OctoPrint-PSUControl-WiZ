@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "OctoPrint-PSUControl-WiZ"
+version = "0.1.7"
+description = "Adds WiZ smart plug support to OctoPrint-PSUControl as a sub-plugin"
+readme = "README.md"
+authors = [{name = "Nate Henjes", email = "opensource.backlit538@slmail.me"}]
+requires-python = ">=3.7,<4"
+# Don't list OctoPrint here: installing the plugin could then change the installed OctoPrint version.
+dependencies = []
+# The license is set in setup.py.
+dynamic = ["license"]
+
+[project.urls]
+Homepage = "https://github.com/nhenjes/OctoPrint-PSUControl-WiZ"
+
+[project.entry-points."octoprint.plugin"]
+psucontrol_wiz = "octoprint_psucontrol_wiz"
+
+[tool.setuptools]
+packages = ["octoprint_psucontrol_wiz"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+octoprint_psucontrol_wiz = ["static/**/*", "templates/**/*"]

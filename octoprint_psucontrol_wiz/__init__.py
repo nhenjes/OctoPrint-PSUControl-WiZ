@@ -183,6 +183,8 @@ class PSUControl_WiZ(octoprint.plugin.StartupPlugin,
 
 
 __plugin_name__ = "PSU Control - WiZ"
+# OctoPrint can't read the author from a package built with pyproject.toml.
+__plugin_author__ = __author__
 __plugin_pythoncompat__ = ">=3.7,<4"
 
 
